@@ -1,15 +1,22 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Sehat Saathi AI Health Companion API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: symptoms
+    description: Symptom analysis
+  - name: medicine
+    description: Medicine information
+  - name: history
+    description: Health history
+  - name: dashboard
+    description: Dashboard analytics
 paths:
   /healthz:
     get:
@@ -24,6 +31,154 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /symptoms/analyze:
+    post:
+      operationId: analyzeSymptoms
+      tags: [symptoms]
+      summary: Analyze symptoms with AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SymptomRequest"
+      responses:
+        "200":
+          description: Symptom analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SymptomAnalysis"
+
+  /medicine/search:
+    get:
+      operationId: searchMedicine
+      tags: [medicine]
+      summary: Search medicine information
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: language
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [en, hi, cg, bh]
+            default: en
+      responses:
+        "200":
+          description: Medicine information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicineInfo"
+
+  /history:
+    get:
+      operationId: getHistory
+      tags: [history]
+      summary: Get user health history
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [symptom, medicine, all]
+            default: all
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: User history list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryList"
+    post:
+      operationId: addHistoryEntry
+      tags: [history]
+      summary: Add a history entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HistoryEntryInput"
+      responses:
+        "201":
+          description: History entry added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryEntry"
+
+  /history/{id}:
+    delete:
+      operationId: deleteHistoryEntry
+      tags: [history]
+      summary: Delete a history entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/symptom-frequency:
+    get:
+      operationId: getSymptomFrequency
+      tags: [dashboard]
+      summary: Get symptom frequency for chart
+      responses:
+        "200":
+          description: Symptom frequency data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SymptomFrequencyList"
+
+  /dashboard/medicine-history:
+    get:
+      operationId: getMedicineHistory
+      tags: [dashboard]
+      summary: Get medicine history chart data
+      responses:
+        "200":
+          description: Medicine history chart data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicineHistoryList"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +189,247 @@ components:
       required:
         - status
 
+    SymptomRequest:
+      type: object
+      properties:
+        symptoms:
+          type: string
+          description: User-described symptoms
+        language:
+          type: string
+          enum: [en, hi, cg, bh]
+          default: en
+        age:
+          type: integer
+          nullable: true
+        gender:
+          type: string
+          nullable: true
+      required:
+        - symptoms
+
+    SymptomAnalysis:
+      type: object
+      properties:
+        id:
+          type: integer
+        symptoms:
+          type: string
+        possibleConditions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Condition"
+        severity:
+          type: string
+          enum: [low, medium, high]
+        recommendation:
+          type: string
+        disclaimer:
+          type: string
+        language:
+          type: string
+        analyzedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - symptoms
+        - possibleConditions
+        - severity
+        - recommendation
+        - disclaimer
+        - language
+        - analyzedAt
+
+    Condition:
+      type: object
+      properties:
+        name:
+          type: string
+        probability:
+          type: string
+          enum: [low, medium, high]
+        description:
+          type: string
+      required:
+        - name
+        - probability
+        - description
+
+    MedicineInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        genericName:
+          type: string
+        uses:
+          type: array
+          items:
+            type: string
+        dosage:
+          type: string
+        sideEffects:
+          type: array
+          items:
+            type: string
+        precautions:
+          type: array
+          items:
+            type: string
+        interactions:
+          type: array
+          items:
+            type: string
+        language:
+          type: string
+        disclaimer:
+          type: string
+      required:
+        - id
+        - name
+        - genericName
+        - uses
+        - dosage
+        - sideEffects
+        - precautions
+        - interactions
+        - language
+        - disclaimer
+
+    HistoryEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [symptom, medicine]
+        title:
+          type: string
+        content:
+          type: string
+        language:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - title
+        - content
+        - language
+        - createdAt
+
+    HistoryEntryInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [symptom, medicine]
+        title:
+          type: string
+        content:
+          type: string
+        language:
+          type: string
+          default: en
+      required:
+        - type
+        - title
+        - content
+
+    HistoryList:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/HistoryEntry"
+        total:
+          type: integer
+      required:
+        - entries
+        - total
+
+    DeleteResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        id:
+          type: integer
+      required:
+        - success
+        - id
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalSymptomChecks:
+          type: integer
+        totalMedicineSearches:
+          type: integer
+        recentChecks:
+          type: integer
+        mostCommonSymptom:
+          type: string
+          nullable: true
+        mostSearchedMedicine:
+          type: string
+          nullable: true
+      required:
+        - totalSymptomChecks
+        - totalMedicineSearches
+        - recentChecks
+        - mostCommonSymptom
+        - mostSearchedMedicine
+
+    SymptomFrequency:
+      type: object
+      properties:
+        symptom:
+          type: string
+        count:
+          type: integer
+      required:
+        - symptom
+        - count
+
+    SymptomFrequencyList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SymptomFrequency"
+      required:
+        - data
+
+    MedicineHistoryItem:
+      type: object
+      properties:
+        medicine:
+          type: string
+        count:
+          type: integer
+        lastSearched:
+          type: string
+          format: date-time
+      required:
+        - medicine
+        - count
+        - lastSearched
+
+    MedicineHistoryList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/MedicineHistoryItem"
+      required:
+        - data
