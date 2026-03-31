@@ -166,6 +166,63 @@ paths:
               schema:
                 $ref: "#/components/schemas/SymptomFrequencyList"
 
+  /report/analyze:
+    post:
+      operationId: analyzeReport
+      tags: [symptoms]
+      summary: Analyze medical report text or image with AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportRequest"
+      responses:
+        "200":
+          description: Report analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportAnalysis"
+
+  /medicine/analyze-image:
+    post:
+      operationId: analyzeMedicineImage
+      tags: [medicine]
+      summary: Analyze medicine image with AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicineImageRequest"
+      responses:
+        "200":
+          description: Medicine info from image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicineInfo"
+
+  /voice/chat:
+    post:
+      operationId: voiceChat
+      tags: [symptoms]
+      summary: Voice-based health chat - send audio, get audio + text response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoiceChatRequest"
+      responses:
+        "200":
+          description: Voice chat response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceChatResponse"
+
   /dashboard/medicine-history:
     get:
       operationId: getMedicineHistory
@@ -433,3 +490,118 @@ components:
             $ref: "#/components/schemas/MedicineHistoryItem"
       required:
         - data
+
+    ReportRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          nullable: true
+        imageBase64:
+          type: string
+          nullable: true
+        language:
+          type: string
+          enum: [en, hi, cg, bh]
+          default: en
+
+    ReportAnalysis:
+      type: object
+      properties:
+        id:
+          type: integer
+        summary:
+          type: string
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportFinding"
+        normalValues:
+          type: array
+          items:
+            type: string
+        abnormalValues:
+          type: array
+          items:
+            type: string
+        recommendations:
+          type: string
+        disclaimer:
+          type: string
+        language:
+          type: string
+        analyzedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - summary
+        - findings
+        - normalValues
+        - abnormalValues
+        - recommendations
+        - disclaimer
+        - language
+        - analyzedAt
+
+    ReportFinding:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: string
+        status:
+          type: string
+          enum: [normal, abnormal, borderline]
+        explanation:
+          type: string
+      required:
+        - name
+        - value
+        - status
+        - explanation
+
+    MedicineImageRequest:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+        language:
+          type: string
+          enum: [en, hi, cg, bh]
+          default: en
+      required:
+        - imageBase64
+
+    VoiceChatRequest:
+      type: object
+      properties:
+        audioBase64:
+          type: string
+        audioFormat:
+          type: string
+          default: webm
+        language:
+          type: string
+          enum: [en, hi, cg, bh]
+          default: en
+      required:
+        - audioBase64
+
+    VoiceChatResponse:
+      type: object
+      properties:
+        transcription:
+          type: string
+        response:
+          type: string
+        audioBase64:
+          type: string
+        language:
+          type: string
+      required:
+        - transcription
+        - response
+        - audioBase64
+        - language

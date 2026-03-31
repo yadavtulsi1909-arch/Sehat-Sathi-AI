@@ -25,11 +25,16 @@ import type {
   HistoryEntryInput,
   HistoryList,
   MedicineHistoryList,
+  MedicineImageRequest,
   MedicineInfo,
+  ReportAnalysis,
+  ReportRequest,
   SearchMedicineParams,
   SymptomAnalysis,
   SymptomFrequencyList,
   SymptomRequest,
+  VoiceChatRequest,
+  VoiceChatResponse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -710,6 +715,264 @@ export function useGetSymptomFrequency<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Analyze medical report text or image with AI
+ */
+export const getAnalyzeReportUrl = () => {
+  return `/api/report/analyze`;
+};
+
+export const analyzeReport = async (
+  reportRequest: ReportRequest,
+  options?: RequestInit,
+): Promise<ReportAnalysis> => {
+  return customFetch<ReportAnalysis>(getAnalyzeReportUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(reportRequest),
+  });
+};
+
+export const getAnalyzeReportMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeReport>>,
+    TError,
+    { data: BodyType<ReportRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeReport>>,
+  TError,
+  { data: BodyType<ReportRequest> },
+  TContext
+> => {
+  const mutationKey = ["analyzeReport"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeReport>>,
+    { data: BodyType<ReportRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeReport(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeReportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeReport>>
+>;
+export type AnalyzeReportMutationBody = BodyType<ReportRequest>;
+export type AnalyzeReportMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Analyze medical report text or image with AI
+ */
+export const useAnalyzeReport = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeReport>>,
+    TError,
+    { data: BodyType<ReportRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeReport>>,
+  TError,
+  { data: BodyType<ReportRequest> },
+  TContext
+> => {
+  return useMutation(getAnalyzeReportMutationOptions(options));
+};
+
+/**
+ * @summary Analyze medicine image with AI
+ */
+export const getAnalyzeMedicineImageUrl = () => {
+  return `/api/medicine/analyze-image`;
+};
+
+export const analyzeMedicineImage = async (
+  medicineImageRequest: MedicineImageRequest,
+  options?: RequestInit,
+): Promise<MedicineInfo> => {
+  return customFetch<MedicineInfo>(getAnalyzeMedicineImageUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(medicineImageRequest),
+  });
+};
+
+export const getAnalyzeMedicineImageMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeMedicineImage>>,
+    TError,
+    { data: BodyType<MedicineImageRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeMedicineImage>>,
+  TError,
+  { data: BodyType<MedicineImageRequest> },
+  TContext
+> => {
+  const mutationKey = ["analyzeMedicineImage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeMedicineImage>>,
+    { data: BodyType<MedicineImageRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeMedicineImage(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeMedicineImageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeMedicineImage>>
+>;
+export type AnalyzeMedicineImageMutationBody = BodyType<MedicineImageRequest>;
+export type AnalyzeMedicineImageMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Analyze medicine image with AI
+ */
+export const useAnalyzeMedicineImage = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeMedicineImage>>,
+    TError,
+    { data: BodyType<MedicineImageRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeMedicineImage>>,
+  TError,
+  { data: BodyType<MedicineImageRequest> },
+  TContext
+> => {
+  return useMutation(getAnalyzeMedicineImageMutationOptions(options));
+};
+
+/**
+ * @summary Voice-based health chat - send audio, get audio + text response
+ */
+export const getVoiceChatUrl = () => {
+  return `/api/voice/chat`;
+};
+
+export const voiceChat = async (
+  voiceChatRequest: VoiceChatRequest,
+  options?: RequestInit,
+): Promise<VoiceChatResponse> => {
+  return customFetch<VoiceChatResponse>(getVoiceChatUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(voiceChatRequest),
+  });
+};
+
+export const getVoiceChatMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof voiceChat>>,
+    TError,
+    { data: BodyType<VoiceChatRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof voiceChat>>,
+  TError,
+  { data: BodyType<VoiceChatRequest> },
+  TContext
+> => {
+  const mutationKey = ["voiceChat"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof voiceChat>>,
+    { data: BodyType<VoiceChatRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return voiceChat(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type VoiceChatMutationResult = NonNullable<
+  Awaited<ReturnType<typeof voiceChat>>
+>;
+export type VoiceChatMutationBody = BodyType<VoiceChatRequest>;
+export type VoiceChatMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Voice-based health chat - send audio, get audio + text response
+ */
+export const useVoiceChat = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof voiceChat>>,
+    TError,
+    { data: BodyType<VoiceChatRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof voiceChat>>,
+  TError,
+  { data: BodyType<VoiceChatRequest> },
+  TContext
+> => {
+  return useMutation(getVoiceChatMutationOptions(options));
+};
 
 /**
  * @summary Get medicine history chart data

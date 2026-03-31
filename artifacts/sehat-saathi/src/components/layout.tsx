@@ -2,9 +2,10 @@ import React from 'react';
 import { Link, useLocation } from 'wouter';
 import { useLanguage, LANGUAGE_NAMES, Language } from '@/lib/language';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Heart, Home, Activity, Pill, LayoutDashboard, History, Menu } from 'lucide-react';
+import { Heart, Home, Activity, Pill, LayoutDashboard, History, Menu, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { VoiceWidget } from './voice-widget';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -14,6 +15,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: '/', label: 'Home', icon: Home },
     { href: '/symptoms', label: 'Symptoms', icon: Activity },
     { href: '/medicine', label: 'Medicine', icon: Pill },
+    { href: '/report', label: 'Report', icon: FileText },
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/history', label: 'History', icon: History },
   ];
@@ -99,6 +101,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           Built with care for your health. Sehat Saathi is not a substitute for professional medical advice.
         </div>
       </footer>
+      <VoiceWidget />
     </div>
   );
 }

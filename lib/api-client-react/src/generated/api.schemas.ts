@@ -144,6 +144,88 @@ export interface MedicineHistoryList {
   data: MedicineHistoryItem[];
 }
 
+export type ReportRequestLanguage =
+  (typeof ReportRequestLanguage)[keyof typeof ReportRequestLanguage];
+
+export const ReportRequestLanguage = {
+  en: "en",
+  hi: "hi",
+  cg: "cg",
+  bh: "bh",
+} as const;
+
+export interface ReportRequest {
+  text?: string | null;
+  imageBase64?: string | null;
+  language?: ReportRequestLanguage;
+}
+
+export type ReportFindingStatus =
+  (typeof ReportFindingStatus)[keyof typeof ReportFindingStatus];
+
+export const ReportFindingStatus = {
+  normal: "normal",
+  abnormal: "abnormal",
+  borderline: "borderline",
+} as const;
+
+export interface ReportFinding {
+  name: string;
+  value: string;
+  status: ReportFindingStatus;
+  explanation: string;
+}
+
+export interface ReportAnalysis {
+  id: number;
+  summary: string;
+  findings: ReportFinding[];
+  normalValues: string[];
+  abnormalValues: string[];
+  recommendations: string;
+  disclaimer: string;
+  language: string;
+  analyzedAt: string;
+}
+
+export type MedicineImageRequestLanguage =
+  (typeof MedicineImageRequestLanguage)[keyof typeof MedicineImageRequestLanguage];
+
+export const MedicineImageRequestLanguage = {
+  en: "en",
+  hi: "hi",
+  cg: "cg",
+  bh: "bh",
+} as const;
+
+export interface MedicineImageRequest {
+  imageBase64: string;
+  language?: MedicineImageRequestLanguage;
+}
+
+export type VoiceChatRequestLanguage =
+  (typeof VoiceChatRequestLanguage)[keyof typeof VoiceChatRequestLanguage];
+
+export const VoiceChatRequestLanguage = {
+  en: "en",
+  hi: "hi",
+  cg: "cg",
+  bh: "bh",
+} as const;
+
+export interface VoiceChatRequest {
+  audioBase64: string;
+  audioFormat?: string;
+  language?: VoiceChatRequestLanguage;
+}
+
+export interface VoiceChatResponse {
+  transcription: string;
+  response: string;
+  audioBase64: string;
+  language: string;
+}
+
 export type SearchMedicineParams = {
   name: string;
   language?: SearchMedicineLanguage;

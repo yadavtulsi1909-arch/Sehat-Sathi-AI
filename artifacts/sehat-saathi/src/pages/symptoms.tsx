@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Activity, AlertTriangle, AlertCircle, CheckCircle2, Loader2, Sparkles } from 'lucide-react';
+import { Activity, AlertTriangle, AlertCircle, CheckCircle2, Loader2, Sparkles, HeartPulse } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { SymptomAnalysis } from '@workspace/api-client-react/src/generated/api.schemas';
 

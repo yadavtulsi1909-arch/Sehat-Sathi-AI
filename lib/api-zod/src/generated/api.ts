@@ -146,6 +146,84 @@ export const GetSymptomFrequencyResponse = zod.object({
 });
 
 /**
+ * @summary Analyze medical report text or image with AI
+ */
+export const analyzeReportBodyLanguageDefault = `en`;
+
+export const AnalyzeReportBody = zod.object({
+  text: zod.string().nullish(),
+  imageBase64: zod.string().nullish(),
+  language: zod
+    .enum(["en", "hi", "cg", "bh"])
+    .default(analyzeReportBodyLanguageDefault),
+});
+
+export const AnalyzeReportResponse = zod.object({
+  id: zod.number(),
+  summary: zod.string(),
+  findings: zod.array(
+    zod.object({
+      name: zod.string(),
+      value: zod.string(),
+      status: zod.enum(["normal", "abnormal", "borderline"]),
+      explanation: zod.string(),
+    }),
+  ),
+  normalValues: zod.array(zod.string()),
+  abnormalValues: zod.array(zod.string()),
+  recommendations: zod.string(),
+  disclaimer: zod.string(),
+  language: zod.string(),
+  analyzedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Analyze medicine image with AI
+ */
+export const analyzeMedicineImageBodyLanguageDefault = `en`;
+
+export const AnalyzeMedicineImageBody = zod.object({
+  imageBase64: zod.string(),
+  language: zod
+    .enum(["en", "hi", "cg", "bh"])
+    .default(analyzeMedicineImageBodyLanguageDefault),
+});
+
+export const AnalyzeMedicineImageResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  genericName: zod.string(),
+  uses: zod.array(zod.string()),
+  dosage: zod.string(),
+  sideEffects: zod.array(zod.string()),
+  precautions: zod.array(zod.string()),
+  interactions: zod.array(zod.string()),
+  language: zod.string(),
+  disclaimer: zod.string(),
+});
+
+/**
+ * @summary Voice-based health chat - send audio, get audio + text response
+ */
+export const voiceChatBodyAudioFormatDefault = `webm`;
+export const voiceChatBodyLanguageDefault = `en`;
+
+export const VoiceChatBody = zod.object({
+  audioBase64: zod.string(),
+  audioFormat: zod.string().default(voiceChatBodyAudioFormatDefault),
+  language: zod
+    .enum(["en", "hi", "cg", "bh"])
+    .default(voiceChatBodyLanguageDefault),
+});
+
+export const VoiceChatResponse = zod.object({
+  transcription: zod.string(),
+  response: zod.string(),
+  audioBase64: zod.string(),
+  language: zod.string(),
+});
+
+/**
  * @summary Get medicine history chart data
  */
 export const GetMedicineHistoryResponse = zod.object({

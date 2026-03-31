@@ -8,6 +8,7 @@ import { Layout } from "@/components/layout";
 import Home from "@/pages/home";
 import Symptoms from "@/pages/symptoms";
 import Medicine from "@/pages/medicine";
+import Report from "@/pages/report";
 import Dashboard from "@/pages/dashboard";
 import History from "@/pages/history";
 import NotFound from "@/pages/not-found";
@@ -27,6 +28,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/symptoms" component={Symptoms} />
         <Route path="/medicine" component={Medicine} />
+        <Route path="/report" component={Report} />
         <Route path="/dashboard" component={Dashboard} />
         <Route path="/history" component={History} />
         <Route component={NotFound} />

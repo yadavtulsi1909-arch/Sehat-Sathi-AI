@@ -21,7 +21,9 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 A personal health companion web app for Indian users with:
 - AI Symptom Checker (multi-language: English, Hindi, Chhattisgarhi, Bhojpuri)
-- Medicine Insight with uses, dosage, side effects, precautions
+- Medicine Insight — search by name OR photo scan (vision AI)
+- Medical Report Analyzer — paste text OR upload image of report
+- Voice Health Assistant — floating mic widget, STT → AI → TTS pipeline
 - Analysis Dashboard with charts
 - Health History tracking
 
@@ -29,6 +31,7 @@ A personal health companion web app for Indian users with:
 - Language selector (en/hi/cg/bh) in nav bar, passed to all AI calls
 - AI responses returned in the selected language
 - All history stored in PostgreSQL via Drizzle ORM
+- Floating voice widget visible on all pages (bottom-right)
 
 ## Structure
 
@@ -53,6 +56,9 @@ artifacts-monorepo/
 
 - `POST /api/symptoms/analyze` — AI symptom analysis
 - `GET /api/medicine/search?name=...&language=...` — Medicine info via AI
+- `POST /api/medicine/analyze-image` — Identify medicine from photo (vision AI)
+- `POST /api/report/analyze` — Analyze medical report (text or image)
+- `POST /api/voice/chat` — Voice chat: STT → LLM → TTS pipeline
 - `GET /api/history` — Fetch history (type=all|symptom|medicine)
 - `POST /api/history` — Add history entry
 - `DELETE /api/history/:id` — Delete history entry
